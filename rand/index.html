@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شاليهات رند — صفحة حجز (نموذج مقترح)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="نموذج صفحة حجز لاستراحات وشاليهات حائل: تقويم الأيام المتاحة، حساب السعر، وطلب الحجز على الواتساب مباشرة بدون عمولة.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#f4ead8;--ink:#1d1a16;--mut:#6b6357;--night:#1f2a44;--gold:#e0a43a;--green:#1f8f5f;--line:#e2d6c0;--card:#fffaf1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:46px;width:100%;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:linear-gradient(180deg,#1f2a44 0%,#3b3a5a 55%,#c9874a 100%);color:#fff;position:relative;overflow:hidden}
+.hero .in{max-width:1040px;margin:auto;padding:28px 18px 120px;position:relative;z-index:1}
+.demo{display:inline-block;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;font-size:13px}
+.hero h1{font-size:clamp(36px,7vw,58px);font-weight:800;margin-top:14px}
+.hero p{font-size:19px;opacity:.9;margin:10px 0 0;max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{background:rgba(0,0,0,.25);padding:6px 12px;border-radius:99px;font-size:15px}
+.hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:150px}
+</style>
+<header class="hero">
+  <div class="in">
+    <span class="demo">نموذج مقترح من qanoai لـشاليهات رند — الأسعار أمثلة وتتعدل</span>
+    <h1>شاليهات رند</h1>
+    <p>مسبح وألعاب مائية للعائلة في حائل — شوف الأيام المتاحة واحجز بنفسك.</p>
+    <div class="chips"><span>مسبح يومياً نظيف</span><span>زحاليق مائية</span><span>غرفة للسائق</span><span>مناسب للعوائل</span></div>
+  </div>
+  <svg viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90 Q200 40 420 85 T820 70 T1200 80 V150 H0Z" fill="#d9a066"/>
+    <path d="M0 115 Q260 80 560 110 T1200 100 V150 H0Z" fill="#f4ead8"/>
+    <g fill="#1f2a44"><rect x="905" y="40" width="7" height="60"/><path d="M908 42c-30-8-46 6-52 16 18-10 34-8 52-10zm0 0c30-8 46 6 52 16-18-10-34-8-52-10zm0 0c-14-22-34-24-46-20 20 2 32 10 46 20zm0 0c14-22 34-24 46-20-20 2-32 10-46 20z"/></g>
+    <circle cx="180" cy="38" r="16" fill="#fff6dc"/>
+  </svg>
+</header>
+
+<style>
+main{max-width:1040px;margin:-70px auto 0;padding:0 18px 40px;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(31,42,68,.12)}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-h h2{font-size:22px}
+.cal-h button{background:var(--sand);width:44px;font-size:20px}
+.wd,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.wd span{font-size:13px;color:var(--mut)}
+.days button{background:#fff;border:2px solid var(--line);aspect-ratio:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;padding:0}
+.days button small{font-weight:400;font-size:11px;color:var(--mut)}
+.days button.we small{color:#b06b12}
+.days button:disabled{background:#efe6d5;color:#b9ad97;border-color:#efe6d5;text-decoration:line-through;cursor:not-allowed}
+.days button.sel{background:var(--night);border-color:var(--night);color:#fff}
+.days button.sel small{color:#f3d9a8}
+.days .e{visibility:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+</style>
+<main>
+  <section class="card" aria-label="التقويم">
+    <div class="cal-h"><button id="prev" aria-label="الشهر السابق">›</button><h2 id="mt"></h2><button id="next" aria-label="الشهر التالي">‹</button></div>
+    <div class="wd"><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div>
+    <div class="days" id="days" style="margin-top:6px"></div>
+    <div class="legend"><span><i style="background:#fff;border:2px solid var(--line)"></i>متاح</span><span><i style="background:#efe6d5"></i>محجوز</span><span><i style="background:var(--night)"></i>اختيارك</span></div>
+  </section>
+
+<style>
+.sum h3{font-size:22px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tot{font-size:30px;font-weight:800;color:var(--night)}
+.f{display:grid;gap:10px;margin-top:14px}
+.go{background:var(--green);color:#fff;font-weight:800;font-size:18px;min-height:56px;width:100%;margin-top:14px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.err{color:#b3261e;font-size:14px;min-height:20px}
+</style>
+  <aside class="card sum" aria-label="ملخص الحجز">
+    <h3>ملخص الحجز</h3>
+    <div class="row"><span>الأيام</span><b id="sd">اختر يوم من التقويم</b></div>
+    <div class="row"><span>وسط الأسبوع × <b id="nw">0</b></span><span>450 ريال</span></div>
+    <div class="row"><span>نهاية الأسبوع × <b id="ne">0</b></span><span>750 ريال</span></div>
+    <div class="row"><span>الإجمالي</span><span class="tot" id="tot">0</span></div>
+    <div class="row"><span>العربون (30%)</span><b id="dep">0</b></div>
+    <div class="f">
+      <input id="nm" placeholder="الاسم" autocomplete="name">
+      <input id="ph" placeholder="رقم الجوال 05xxxxxxxx" inputmode="tel" autocomplete="tel">
+      <select id="sec"><option>القسم كامل</option><option>قسم العوائل</option><option>قسم الرجال</option></select>
+    </div>
+    <div class="err" id="err"></div>
+    <button class="go" id="go">أرسل طلب الحجز على الواتساب</button>
+    <p class="note">ينفتح الواتساب برسالة جاهزة فيها التواريخ والمبلغ. المالك يؤكد ويرسل رابط العربون.</p>
+  </aside>
+</main>
+
+<style>
+.why{max-width:1040px;margin:0 auto;padding:10px 18px 50px}
+.why h2{font-size:clamp(26px,4vw,36px);margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.g div{background:var(--night);color:#fff;border-radius:16px;padding:18px}
+.g b{display:block;font-size:20px;color:var(--gold);margin-bottom:6px}
+footer{background:var(--ink);color:#cfc5b4;text-align:center;padding:22px 18px;font-size:14px}
+</style>
+<section class="why">
+  <h2>لصاحب المكان: وش تكسب؟</h2>
+  <div class="g">
+    <div><b>ولا حجز يضيع</b>العميل يشوف المتاح بنفسه ويحجز حتى وأنت نايم.</div>
+    <div><b>بدون عمولة</b>رابط باسم استراحتك، والفلوس كلها لك (غير منصات الحجز).</div>
+    <div><b>ولا حجز مكرر</b>تقفل اليوم بضغطة من جوالك، ويختفي للكل.</div>
+    <div><b>رابط واحد</b>تحطه في البايو وقوقل ماب وحراج وسناب.</div>
+  </div>
+</section>
+<footer>تصميم وبرمجة: شركة qanoai — حائل · سجل تجاري 7054938936 · نموذج تجريبي</footer>
+
+<script>
+{
+const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const today=new Date();today.setHours(0,0,0,0);
+let cur=new Date(today.getFullYear(),today.getMonth(),1);
+const sel=new Set();
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const we=d=>[4,5,6].includes(d.getDay());
+const booked=new Set();
+for(let i=0;i<60;i++){const d=new Date(today);d.setDate(d.getDate()+i);}
+const $=id=>document.getElementById(id);
+function draw(){
+  $('mt').textContent=M[cur.getMonth()]+' '+cur.getFullYear();
+  const first=cur.getDay(),n=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+  let h='';for(let i=0;i<first;i++)h+='<button class="e" tabindex="-1" aria-hidden="true"></button>';
+  for(let i=1;i<=n;i++){const d=new Date(cur.getFullYear(),cur.getMonth(),i),k=key(d),dis=d<today||booked.has(k);
+    h+=`<button data-k="${k}" class="${we(d)?'we':''} ${sel.has(k)?'sel':''}" ${dis?'disabled':''} aria-label="${i} ${M[cur.getMonth()]}${dis?' محجوز':''}">${i}<small>${dis?'—':we(d)?'750':'450'}</small></button>`}
+  $('days').innerHTML=h;
+  const ds=[...sel].map(k=>{const[y,m,dd]=k.split('-');return new Date(y,m-1,dd)}).sort((a,b)=>a-b);
+  const nW=ds.filter(d=>!we(d)).length,nE=ds.length-nW,t=nW*450+nE*750;
+  $('nw').textContent=nW;$('ne').textContent=nE;$('tot').textContent=t.toLocaleString('en-US')+' ريال';$('dep').textContent=Math.round(t*.3).toLocaleString('en-US')+' ريال';
+  $('sd').textContent=ds.length?ds.map(d=>d.getDate()+'/'+(d.getMonth()+1)).join('، '):'اختر يوم من التقويم';
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);draw()});
+$('prev').onclick=()=>{const p=new Date(cur.getFullYear(),cur.getMonth()-1,1);if(p>=new Date(today.getFullYear(),today.getMonth(),1)){cur=p;draw()}};
+$('next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);draw()};
+$('go').onclick=()=>{
+  const nm=$('nm').value.trim(),ph=$('ph').value.trim();
+  if(!sel.size||!nm||!/^05\d{8}$/.test(ph)){$('err').textContent='اختر يوم واحد على الأقل، واكتب اسمك ورقم جوالك.';return}
+  $('err').textContent='';
+  const msg=`السلام عليكم، أبي أحجز شاليهات رند\nالأيام: ${$('sd').textContent}\nالقسم: ${$('sec').value}\nالإجمالي: ${$('tot').textContent} (العربون ${$('dep').textContent})\nالاسم: ${nm}\nالجوال: ${ph}`;
+  location.href='https://wa.me/966500647100?text='+encodeURIComponent(msg);
+};
+draw();
+}
+</script>
+</body>
+</html>
