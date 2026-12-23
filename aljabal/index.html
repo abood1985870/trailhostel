@@ -105,6 +105,7 @@ h2::before{content:"";width:5px;height:22px;border-radius:3px;background:var(--g
 /* SUMMARY + FORM */
 .sum{display:none;margin-top:14px;background:var(--brown);color:#f6e7cf;border-radius:16px;padding:14px}
 .sum.on{display:block}
+.hide{display:none!important}
 .sum .row{display:flex;justify-content:space-between;padding:3px 0;font-size:14.5px}
 .sum .tot{border-top:1px dashed rgba(246,231,207,.35);margin-top:6px;padding-top:8px;font-size:18px;font-weight:800;color:#ffd58a}
 label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
@@ -191,7 +192,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
 
   <section id="book">
     <h2>اختر يومك واحجز</h2>
-    <div class="card">
+    <div class="card hide" id="paused">
+      <h3 style="font-size:18px;margin-bottom:6px">الحجز الإلكتروني متوقف مؤقتاً</h3>
+      <p class="hint">للحجز والاستفسار تواصل مع صاحب الشاليه مباشرة.</p>
+      <a class="btn" id="pausedWa" target="_blank" rel="noopener">تواصل على الواتساب</a>
+    </div>
+    <div class="card" id="bookCard">
       <p class="hint">اضغط على يوم الدخول ثم يوم الخروج (أو نفس اليوم ليوم واحد). السعر مكتوب تحت كل يوم.</p>
       <div class="cal-head">
         <button id="prev" aria-label="الشهر السابق">›</button>
@@ -260,7 +266,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
   </div>
 </nav>
 
-<script src="../shared/sb.js?v=3"></script>
+<script src="../shared/sb.js?v=4"></script>
 <script>
 const PHONE="966551256285", NAME="شاليه الجبل";
 let P={...DEFAULT_PRICING};
@@ -360,7 +366,9 @@ document.getElementById('go').onclick=()=>{
   window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
 };
 
-Promise.all([loadBooked('aljabal'),loadPricing('aljabal')]).then(([l,pr])=>{BOOKED=new Set(l);P=pr;applyPrices();render();update()});
+Promise.all([loadBooked('aljabal'),loadPricing('aljabal')]).then(([l,pr])=>{BOOKED=new Set(l);P=pr;applyPrices();render();update();
+  if(subStatus(P).expired){document.getElementById('bookCard').classList.add('hide');document.getElementById('paused').classList.remove('hide');
+    document.getElementById('pausedWa').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('السلام عليكم، أبي أستفسر عن حجز '+NAME);}});
 function applyPrices(){const m=minPrice(P),same=m===P.base&&!P.weekend_price&&!(P.rules||[]).length;
   document.getElementById('heroPrice').textContent=m;document.getElementById('barPrice').textContent=m;
   document.getElementById('fromTxt').style.display=same?'none':'';

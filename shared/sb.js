@@ -21,3 +21,8 @@ window.priceInfo=(d,P)=>{
   return{price:P.base,kind:'base',label:''};
 };
 window.minPrice=P=>Math.min(P.base,...(P.weekend_price?[P.weekend_price]:[]),...(P.rules||[]).map(r=>r.price));
+// الاشتراك
+window.subStatus=P=>{if(!P.active_until)return{expired:false,daysLeft:null};
+  const t=new Date((P.today||dayKey(new Date()))+'T00:00'),u=new Date(P.active_until+'T00:00');
+  const d=Math.round((u-t)/864e5);return{expired:d<0,daysLeft:d+1,until:u}};
+window.RENEW_PRICE=49;

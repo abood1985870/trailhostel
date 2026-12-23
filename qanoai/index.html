@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>qanoai — إدارة الاشتراكات</title>
+<meta name="theme-color" content="#14202b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14202b;--bg:#f2f4f7;--card:#fff;--line:#e3e7ec;--muted:#6b7785;--blue:#1f6feb;--green:#1f8a47;--amber:#c47f00;--red:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button,input{font:inherit}
+.wrap{max-width:620px;margin:0 auto;padding:16px}
+.top{background:var(--ink);color:#fff;padding:20px 0 24px;border-radius:0 0 24px 24px}
+.top small{opacity:.7}.top h1{font-size:22px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kpi{background:rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;opacity:.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+h2{font-size:17px;margin-bottom:8px}
+.ch .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ch b{font-size:17px}
+.badge{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.ok{background:#e3f4e9;color:var(--green)}.warn{background:#fff1d6;color:var(--amber)}.off{background:#fde4e1;color:var(--red)}
+.meta{color:var(--muted);font-size:13.5px;margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.btns button,.btns a{border:1px solid var(--line);background:#f7f9fb;border-radius:11px;padding:8px 12px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--ink);text-decoration:none}
+.btns .g{background:var(--green);color:#fff;border-color:var(--green)}
+.btns .r{background:#fff;color:var(--red);border-color:#f3c2bc}
+.dt{display:flex;gap:6px;margin-top:8px}
+input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus{outline:none;border-color:var(--blue)}
+.btn{width:100%;margin-top:10px;padding:13px;border:0;border-radius:13px;background:var(--blue);color:#fff;font-weight:800;cursor:pointer}
+.dt .btn{width:auto;margin:0;padding:0 16px}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login .box{width:100%;max-width:340px;text-align:center}
+.err{color:var(--red);font-weight:700;min-height:22px;margin-top:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:.25s}
+.toast.on{transform:translateX(-50%)}
+.hide{display:none!important}
+.sub{font-size:12.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div id="login"><div class="box">
+  <h1 style="font-size:26px">qanoai</h1>
+  <p style="color:var(--muted)">إدارة اشتراكات صفحات الحجز</p>
+  <div class="card" style="text-align:right">
+    <label style="font-weight:700" for="pin">الرمز الرئيسي</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" style="margin-top:6px;text-align:center;font-size:22px;letter-spacing:6px">
+    <button class="btn" id="go">دخول</button>
+    <div class="err" id="err"></div>
+  </div>
+</div></div>
+
+<div id="app" class="hide">
+  <div class="top"><div class="wrap" style="padding-top:0;padding-bottom:0">
+    <small>qanoai — حائل</small>
+    <h1>إدارة الاشتراكات</h1>
+    <div class="kpis">
+      <div class="kpi"><b id="kAll">0</b><span>كل العملاء</span></div>
+      <div class="kpi"><b id="kOn">0</b><span>فعال</span></div>
+      <div class="kpi"><b id="kOff">0</b><span>منتهي</span></div>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div id="list"></div>
+    <div class="card">
+      <h2>رقم واتساب التجديد</h2>
+      <p class="sub" style="margin:0 0 8px">يظهر لأصحاب الاستراحات في زر "جدد الاشتراك".</p>
+      <div class="dt"><input id="phone" inputmode="tel" placeholder="9665XXXXXXXX"><button class="btn" id="savePhone">حفظ</button></div>
+    </div>
+    <button class="btn" style="background:#dfe4ea;color:var(--ink)" id="out">خروج</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../shared/sb.js?v=4"></script>
+<script>
+const $=id=>document.getElementById(id);
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const rpc=(fn,b)=>sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(b)});
+let PIN=null,D=null;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800)}
+const parse=k=>new Date(k+'T00:00');
+const fmt=d=>d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=t=>String(t).replace(/[<&"]/g,c=>({'<':'&lt;','&':'&amp;','"':'&quot;'}[c]));
+
+async function login(p,silent){
+  const r=await rpc('admin_list',{p_pin:p});
+  if(r.ok){PIN=p;store.set('qmaster',p);D=await r.json();$('login').classList.add('hide');$('app').classList.remove('hide');render();return}
+  store.del('qmaster');if(!silent)$('err').textContent='الرمز غير صحيح';
+}
+$('go').onclick=()=>login($('pin').value.trim());
+$('pin').onkeydown=e=>{if(e.key==='Enter')login($('pin').value.trim())};
+const sv=store.get('qmaster');if(sv)login(sv,true);
+async function reload(){const r=await rpc('admin_list',{p_pin:PIN});if(r.ok){D=await r.json();render()}}
+
+function render(){
+  const today=parse(D.today);let on=0,off=0;
+  $('phone').value=D.support_phone||'';
+  $('list').innerHTML=D.chalets.map(c=>{
+    const u=parse(c.active_until),left=Math.round((u-today)/864e5)+1;
+    const exp=left<=0;exp?off++:on++;
+    const cls=exp?'off':left<=5?'warn':'ok',txt=exp?'منتهي':'فعال — باقي '+left+' يوم';
+    return `<div class="card ch" data-s="${esc(c.slug)}">
+      <div class="hd"><div><b>${esc(c.name)}</b><div class="meta">ينتهي: ${fmt(u)} · حجوزات قادمة: ${c.upcoming}</div></div><span class="badge ${cls}">${txt}</span></div>
+      <div class="btns">
+        <button class="g" data-a="14">+ أسبوعين</button>
+        <button class="g" data-a="30">+ شهر</button>
+        <button data-a="90">+ 3 شهور</button>
+        <button class="r" data-a="lock">${exp?'مقفل':'قفل الآن'}</button>
+        <a href="../${esc(c.slug)}/" target="_blank">صفحة الحجز</a>
+        <a href="../${esc(c.slug)}/admin/" target="_blank">لوحته</a>
+      </div>
+      <div class="dt"><input type="date" value="${c.active_until}"><button class="btn" data-a="date">حفظ التاريخ</button></div>
+    </div>`}).join('')||'<div class="card">ما فيه عملاء</div>';
+  $('kAll').textContent=D.chalets.length;$('kOn').textContent=on;$('kOff').textContent=off;
+  document.querySelectorAll('.ch').forEach(card=>{
+    const slug=card.dataset.s,c=D.chalets.find(x=>x.slug===slug);
+    card.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+      const a=b.dataset.a,today=parse(D.today),cur=parse(c.active_until);let until;
+      if(a==='lock'){if(!confirmLock(c))return;until=addDays(today,-1)}
+      else if(a==='date'){const v=card.querySelector('input[type=date]').value;if(!v)return;until=parse(v)}
+      else{const base=cur<today?addDays(today,-1):cur;until=addDays(base,+a)}
+      const r=await rpc('admin_set_until',{p_pin:PIN,p_slug:slug,p_until:dayKey(until)});
+      toast(r.ok?'تم ✓ — ينتهي '+fmt(until):'ما انحفظ');reload();
+    });
+  });
+}
+function confirmLock(c){return window.confirm('قفل '+c.name+' الحين؟')}
+$('savePhone').onclick=async()=>{const r=await rpc('admin_set_phone',{p_pin:PIN,p_phone:$('phone').value});toast(r.ok?'تم حفظ الرقم ✓':'ما انحفظ');reload()};
+$('out').onclick=()=>{store.del('qmaster');location.reload()};
+</script>
+</body>
+</html>

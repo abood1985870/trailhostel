@@ -66,6 +66,13 @@ input:focus{outline:none;border-color:var(--gold)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--brown);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:.25s;z-index:30}
 .toast.on{transform:translateX(-50%)}
 .hide{display:none!important}
+.subbar{margin-top:12px;background:rgba(255,255,255,.1);border-radius:12px;padding:9px 12px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.subbar.warn{background:#f0b44c;color:#3b2a1e;font-weight:700}
+.subbar a{color:inherit;font-weight:800;white-space:nowrap}
+#locked{position:fixed;inset:0;background:var(--sand);z-index:60;display:grid;place-items:center;padding:20px;text-align:center}
+#locked .box{max-width:380px}
+#locked h1{font-size:23px;margin:10px 0 6px}#locked p{color:var(--muted)}
+.wa{background:#1fa855!important;text-decoration:none;display:block}
 .tabs{display:flex;gap:6px;background:#efe5d4;padding:5px;border-radius:14px;margin-top:14px}
 .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font-weight:800;color:var(--muted);cursor:pointer}
 .tabs button.on{background:#fff;color:var(--brown);box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -109,6 +116,7 @@ input:focus{outline:none;border-color:var(--gold)}
       <div class="stat"><b id="stIncome">0</b><span>دخل الشهر (ريال)</span></div>
       <div class="stat"><b id="stNext">—</b><span>أقرب حجز</span></div>
     </div>
+    <div class="subbar" id="subbar"></div>
   </div></div>
 
   <div class="wrap">
@@ -195,9 +203,18 @@ input:focus{outline:none;border-color:var(--gold)}
   <button class="btn ghost" id="pinClose">إلغاء</button>
 </div>
 
+<div id="locked" class="hide"><div class="box">
+  <div style="font-size:46px">🔒</div>
+  <h1>انتهت مدة الاشتراك</h1>
+  <p>صفحة الحجز ولوحة التحكم متوقفة مؤقتاً، وكل بياناتك وحجوزاتك محفوظة. جدد الاشتراك وترجع كل شي مثل ما كان.</p>
+  <div class="card"><b style="font-size:22px"><span id="rp">49</span> ريال</b> <span style="color:var(--muted)">/ شهرياً</span></div>
+  <a class="btn wa" id="renewWa" target="_blank" rel="noopener">تجديد الاشتراك عبر الواتساب</a>
+  <button class="btn ghost" onclick="store.del('pin_'+SLUG);location.reload()">خروج</button>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
-<script src="../../shared/sb.js?v=3"></script>
+<script src="../../shared/sb.js?v=4"></script>
 <script>
 const SLUG="aljabal";
 let P={...DEFAULT_PRICING};
@@ -231,7 +248,7 @@ const saved=store.get('pin_'+SLUG);if(saved&&SB.url)login(saved,true);
 async function load(){
   const [r,pr]=await Promise.all([sbFetch(`/rest/v1/booked_days?slug=eq.${SLUG}&select=day,note&order=day`),loadPricing(SLUG)]);
   BK=new Map((r.ok?await r.json():[]).map(x=>[x.day,x.note||'']));P=pr;
-  render();renderPricing();
+  render();renderPricing();renderSub();
 }
 function render(){
   $('mlabel').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
@@ -286,6 +303,17 @@ $('pinClose').onclick=closePin;$('bg2').onclick=closePin;
 $('savePin').onclick=async()=>{const np=$('newPin').value.trim();if(np.length<4){toast('الرمز قصير');return}
   const r=await rpc('change_pin',{p_slug:SLUG,p_old:PIN,p_new:np});
   if(r.ok){PIN=np;store.set('pin_'+SLUG,np);closePin();toast('تم تغيير الرمز ✓')}else toast('ما انحفظ')};
+function renewLink(){const ph=P.support_phone;return ph?'https://wa.me/'+ph+'?text='+encodeURIComponent('السلام عليكم، أبي أجدد اشتراك صفحة الحجز لـ شاليه الجبل'):null}
+function renderSub(){
+  const st=subStatus(P),bar=$('subbar');$('rp').textContent=RENEW_PRICE;
+  const link=renewLink();if(link)$('renewWa').href=link;else $('renewWa').classList.add('hide');
+  if(st.expired){$('locked').classList.remove('hide');return}
+  $('locked').classList.add('hide');
+  if(st.daysLeft==null){bar.classList.add('hide');return}
+  const u=st.until,ds=u.getDate()+' '+MONTHS[u.getMonth()];
+  bar.className='subbar'+(st.daysLeft<=5?' warn':'');
+  bar.innerHTML=`<span>⏳ اشتراكك ينتهي ${ds} — باقي ${st.daysLeft} ${st.daysLeft===1?'يوم':st.daysLeft===2?'يومين':st.daysLeft<=10?'أيام':'يوم'}</span>`+(link&&st.daysLeft<=5?`<a href="${link}" target="_blank" rel="noopener">جدد الآن</a>`:'');
+}
 // tabs
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tCal').classList.toggle('hide',b.dataset.t!=='tCal');$('tPrice').classList.toggle('hide',b.dataset.t!=='tPrice')});
 // pricing
