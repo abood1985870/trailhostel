@@ -257,6 +257,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
   </div>
 </nav>
 
+<script src="../shared/sb.js"></script>
 <script>
 const PHONE="966551256285", PRICE=500, NAME="شاليه الجبل";
 
@@ -353,7 +354,7 @@ document.getElementById('go').onclick=()=>{
   window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
 };
 
-fetch('booked.json?'+Date.now()).then(r=>r.ok?r.json():{booked:[]}).then(j=>{BOOKED=new Set(j.booked||[]);render()}).catch(()=>render());
+loadBooked('aljabal').then(l=>{BOOKED=new Set(l);render()});
 render();
 </script>
 </body>
