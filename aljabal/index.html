@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شاليه الجبل — حائل | احجز يومك</title>
-<meta name="description" content="شاليه الجبل في حائل: مجلس كنب 10×5، مجلس أرضي، خيمة خارجية بالقهوة والشاي، حوش وجلسة خارجية، مطبخ مجهز. 500 ريال لليوم. شوف الأيام المتاحة واحجز على الواتساب.">
+<meta name="description" content="شاليه الجبل في حائل: مجلس كنب 10×5، مجلس أرضي، خيمة خارجية بالقهوة والشاي، حوش وجلسة خارجية، مطبخ مجهز. شوف الأيام المتاحة وسعر كل يوم واحجز على الواتساب.">
 <meta property="og:title" content="شاليه الجبل — حائل">
-<meta property="og:description" content="500 ريال لليوم · عوائل وشباب ومناسبات · شوف الأيام المتاحة واحجز مباشرة">
+<meta property="og:description" content="عوائل وشباب ومناسبات · شوف الأيام المتاحة وسعر كل يوم واحجز مباشرة">
 <meta property="og:image" content="https://abood1985870.github.io/trailhostel/aljabal/img/majlis-wide.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#3b2a1e">
@@ -86,12 +86,15 @@ h2::before{content:"";width:5px;height:22px;border-radius:3px;background:var(--g
 .cal-head button:disabled{opacity:.35;cursor:default}
 .wd,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .wd div{font-size:12px;color:var(--muted);font-weight:700;padding-bottom:4px}
-.d{aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;border:1.5px solid transparent;user-select:none;position:relative}
+.d{aspect-ratio:1;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1.1;border:1.5px solid transparent;user-select:none;position:relative}
+.d .pr{font-size:10px;font-weight:700;margin-top:2px;opacity:.85}
+.d.wk .pr{color:#8a5a00}.d.ss .pr{color:#b04a00}
+.d.sel .pr,.d.mid .pr{color:inherit}
 .d.free{background:var(--free);border-color:var(--free-b);color:var(--free-t);cursor:pointer}
 .d.free:hover{filter:brightness(.96)}
 .d.busy{background:repeating-linear-gradient(135deg,var(--busy) 0 6px,#f6cfcf 6px 9px);border-color:var(--busy-b);color:var(--busy-t);text-decoration:line-through;cursor:not-allowed;opacity:.9}
 .d.past{color:#c4b8a8;background:#f1ebe1}
-.d.today::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.d.today::after{content:"";position:absolute;top:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
 .d.sel{background:var(--sel)!important;border-color:var(--gold-d)!important;color:#fff!important}
 .d.mid{background:#f0d9b0!important;border-color:#e2c48f!important;color:var(--brown)!important}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
@@ -145,7 +148,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
     <img src="img/courtyard.jpg" alt="الحوش" loading="lazy">
     <img src="img/tent-coffee.jpg" alt="ركن القهوة والشاي" loading="lazy">
   </div>
-  <div class="price-badge">500 ريال<small>لليوم</small></div>
+  <div class="price-badge"><small id="fromTxt">يبدأ من</small><span id="heroPrice">500</span> ريال<small>لليوم</small></div>
   <button class="share" id="share">مشاركة ↗</button>
   <div class="hero-txt">
     <div class="loc">📍 حائل</div>
@@ -189,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
   <section id="book">
     <h2>اختر يومك واحجز</h2>
     <div class="card">
-      <p class="hint">اضغط على يوم الدخول ثم يوم الخروج (أو نفس اليوم ليوم واحد).</p>
+      <p class="hint">اضغط على يوم الدخول ثم يوم الخروج (أو نفس اليوم ليوم واحد). السعر مكتوب تحت كل يوم.</p>
       <div class="cal-head">
         <button id="prev" aria-label="الشهر السابق">›</button>
         <b id="mlabel"></b>
@@ -232,7 +235,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
 
   <section>
     <h2>أسئلة متكررة</h2>
-    <details><summary>كم السعر؟</summary><p>500 ريال لليوم، والسعر نفسه لكل الأيام.</p></details>
+    <details><summary>كم السعر؟</summary><p id="faqPrice">500 ريال لليوم. سعر كل يوم مكتوب تحته في التقويم.</p></details>
     <details><summary>كيف أحجز؟</summary><p>اختر الأيام من التقويم، اكتب اسمك ونوع الحجز، واضغط زر الواتساب. توصل رسالتك جاهزة لصاحب الشاليه ويرد عليك ويأكد الحجز.</p></details>
     <details><summary>هل فيه مسبح؟</summary><p>لا، الشاليه بدون مسبح. فيه مجلسين وخيمة خارجية وحوش بجلسة خارجية.</p></details>
     <details><summary>هل يناسب المناسبات؟</summary><p>نعم، للعوائل والشباب والمناسبات. اكتب تفاصيل مناسبتك في الملاحظات.</p></details>
@@ -251,15 +254,16 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
 
 <nav class="bar">
   <div class="wrap">
-    <div class="p"><b>500 ريال</b><small>لليوم · شاليه الجبل</small></div>
+    <div class="p"><b><span id="barPrice">500</span> ريال</b><small>يبدأ من · لليوم</small></div>
     <a class="call" href="tel:+966551256285" aria-label="اتصال">📞</a>
     <a class="go" href="#book">احجز الآن</a>
   </div>
 </nav>
 
-<script src="../shared/sb.js?v=2"></script>
+<script src="../shared/sb.js?v=3"></script>
 <script>
-const PHONE="966551256285", PRICE=500, NAME="شاليه الجبل";
+const PHONE="966551256285", NAME="شاليه الجبل";
+let P={...DEFAULT_PRICING};
 
 /* hero dots */
 const slides=document.getElementById('slides'), dots=document.getElementById('dots');
@@ -268,7 +272,7 @@ slides.addEventListener('scroll',()=>{const i=Math.round(Math.abs(slides.scrollL
 setInterval(()=>{const w=slides.clientWidth,n=slides.children.length,i=Math.round(Math.abs(slides.scrollLeft)/w);slides.scrollTo({left:((i+1)%n)*w*(getComputedStyle(slides).direction==='rtl'?-1:1),behavior:'smooth'})},4500);
 
 /* share */
-document.getElementById('share').onclick=async()=>{const d={title:NAME,text:NAME+' — حائل · 500 ريال لليوم',url:location.href};
+document.getElementById('share').onclick=async()=>{const d={title:NAME,text:NAME+' — حائل · احجز يومك',url:location.href};
   try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(location.href);alert('تم نسخ الرابط')}}catch(e){}};
 
 /* gallery */
@@ -293,7 +297,9 @@ const today=new Date();today.setHours(0,0,0,0);
 let view=new Date(today.getFullYear(),today.getMonth(),1);
 const maxView=new Date(today.getFullYear(),today.getMonth()+5,1);
 let a=null,b=null;
-const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const key=dayKey;
+const rangeDays=(x,y)=>{const o=[];for(let d=new Date(x);d<=y;d.setDate(d.getDate()+1))o.push(new Date(d));return o};
+const total=(x,y)=>rangeDays(x,y).reduce((s,d)=>s+priceInfo(d,P).price,0);
 const fmt=d=>DAYN[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];
 const err=document.getElementById('err');
 
@@ -306,10 +312,10 @@ function render(){
   const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
   for(let day=1;day<=n;day++){
     const d=new Date(view.getFullYear(),view.getMonth(),day),k=key(d),el=document.createElement('div');
-    el.textContent=day;el.className='d';
+    el.className='d';el.innerHTML='<span>'+day+'</span>';
     if(d<today)el.classList.add('past');
     else if(BOOKED.has(k)){el.classList.add('busy');el.title='محجوز'}
-    else{el.classList.add('free');el.onclick=()=>pick(d)}
+    else{const pi=priceInfo(d,P);el.classList.add('free');el.innerHTML+='<small class="pr">'+pi.price+'</small>';if(pi.kind==='weekend')el.classList.add('wk');if(pi.kind==='season'){el.classList.add('ss');el.title=pi.label}el.onclick=()=>pick(d)}
     if(+d===+today)el.classList.add('today');
     if(a&&+d===+a||b&&+d===+b)el.classList.add('sel');
     else if(a&&b&&d>a&&d<b)el.classList.add('mid');
@@ -333,7 +339,7 @@ function update(){
   document.getElementById('sIn').textContent=fmt(a);
   document.getElementById('sOut').textContent=fmt(end);
   document.getElementById('sN').textContent=n+(n===1?' يوم':n===2?' يومين':n<=10?' أيام':' يوم');
-  document.getElementById('sTot').textContent=(n*PRICE).toLocaleString('en-US')+' ريال';
+  document.getElementById('sTot').textContent=total(a,end).toLocaleString('en-US')+' ريال';
   s.classList.add('on');go.disabled=false;t.textContent='أرسل طلب الحجز على الواتساب';
 }
 document.getElementById('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
@@ -350,11 +356,17 @@ document.getElementById('go').onclick=()=>{
   const msg=`السلام عليكم، أبي أحجز ${NAME}\n\n`+
     `الاسم: ${nm.value.trim()}\nنوع الحجز: ${type}\n`+
     `الدخول: ${fmt(a)} (${key(a)})\nالخروج: ${fmt(end)} (${key(end)})\n`+
-    `عدد الأيام: ${n}\nالإجمالي: ${n*PRICE} ريال`+(nt?`\nملاحظات: ${nt}`:'')+`\n\nهل الموعد متاح؟`;
+    `عدد الأيام: ${n}\nالإجمالي: ${total(a,end)} ريال`+(nt?`\nملاحظات: ${nt}`:'')+`\n\nهل الموعد متاح؟`;
   window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
 };
 
-loadBooked('aljabal').then(l=>{BOOKED=new Set(l);render()});
+Promise.all([loadBooked('aljabal'),loadPricing('aljabal')]).then(([l,pr])=>{BOOKED=new Set(l);P=pr;applyPrices();render();update()});
+function applyPrices(){const m=minPrice(P),same=m===P.base&&!P.weekend_price&&!(P.rules||[]).length;
+  document.getElementById('heroPrice').textContent=m;document.getElementById('barPrice').textContent=m;
+  document.getElementById('fromTxt').style.display=same?'none':'';
+  document.querySelector('.bar .p small').textContent=same?'لليوم · '+NAME:'يبدأ من · لليوم';
+  let t=P.base+' ريال لليوم';if(P.weekend_price)t+='، والويكند '+P.weekend_price+' ريال';if((P.rules||[]).length)t+='، وفيه أسعار خاصة لبعض الفترات';
+  document.getElementById('faqPrice').textContent=t+'. سعر كل يوم مكتوب تحته في التقويم.';}
 render();
 </script>
 </body>

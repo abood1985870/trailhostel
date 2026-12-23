@@ -66,6 +66,22 @@ input:focus{outline:none;border-color:var(--gold)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--brown);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:.25s;z-index:30}
 .toast.on{transform:translateX(-50%)}
 .hide{display:none!important}
+.tabs{display:flex;gap:6px;background:#efe5d4;padding:5px;border-radius:14px;margin-top:14px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font-weight:800;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--brown);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.d{flex-direction:column;line-height:1.1}.d .pr{font-size:10px;margin-top:2px;opacity:.85}
+.d.wk .pr{color:#8a5a00}.d.ss .pr{color:#b04a00}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl{font-weight:700;font-size:14px;display:block;margin-top:10px}
+.sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.rule{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rule:last-child{border:0}.rule b{font-size:15px}.rule small{display:block;color:var(--muted);font-size:12.5px}
+.rule .pp{font-weight:800;color:#b04a00;white-space:nowrap}
+.rule button{background:#fbe1e1;color:var(--busy-t);border:0;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer}
+.d{display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -96,6 +112,8 @@ input:focus{outline:none;border-color:var(--gold)}
   </div></div>
 
   <div class="wrap">
+    <div class="tabs"><button class="on" data-t="tCal">📅 التقويم</button><button data-t="tPrice">💰 الأسعار</button></div>
+    <div id="tCal">
     <div class="card">
       <h2>التقويم</h2>
       <p class="hint">اضغط على أي يوم لتقفله (محجوز) أو تفتحه (متاح). يتحدث في صفحة الحجز فوراً.</p>
@@ -115,6 +133,36 @@ input:focus{outline:none;border-color:var(--gold)}
     <div class="card">
       <h2>الحجوزات القادمة</h2>
       <div class="list" id="list"></div>
+    </div>
+    </div>
+
+    <div id="tPrice" class="hide">
+      <div class="card">
+        <h2>السعر الأساسي والويكند</h2>
+        <div class="row2">
+          <div><label class="fl" for="pBase">السعر الأساسي</label><input id="pBase" type="number" inputmode="numeric" min="1"></div>
+          <div><label class="fl" for="pWk">سعر الويكند</label><input id="pWk" type="number" inputmode="numeric" min="0" placeholder="نفس الأساسي"></div>
+        </div>
+        <label class="fl">أيام الويكند</label>
+        <div class="chips" id="wkDays"></div>
+        <p class="sub">اترك سعر الويكند فاضي إذا نفس السعر الأساسي.</p>
+        <button class="btn" id="savePrice">حفظ الأسعار</button>
+      </div>
+
+      <div class="card">
+        <h2>أسعار المواسم والإجازات</h2>
+        <p class="hint">مثل إجازة الطلاب أو العيد: حدد الفترة والسعر. سعر الموسم يغلب على سعر الويكند.</p>
+        <div id="rules"></div>
+        <label class="fl" for="rLabel">اسم الفترة</label>
+        <input id="rLabel" placeholder="مثال: إجازة منتصف الفصل" maxlength="60">
+        <div class="row2">
+          <div><label class="fl" for="rStart">من</label><input id="rStart" type="date"></div>
+          <div><label class="fl" for="rEnd">إلى</label><input id="rEnd" type="date"></div>
+        </div>
+        <label class="fl" for="rPrice">السعر لليوم</label>
+        <input id="rPrice" type="number" inputmode="numeric" min="1">
+        <button class="btn" id="addRule">إضافة الفترة</button>
+      </div>
     </div>
 
     <div class="acts">
@@ -149,16 +197,17 @@ input:focus{outline:none;border-color:var(--gold)}
 
 <div class="toast" id="toast"></div>
 
-<script src="../../shared/sb.js?v=2"></script>
+<script src="../../shared/sb.js?v=3"></script>
 <script>
-const SLUG="aljabal",PRICE=500;
+const SLUG="aljabal";
+let P={...DEFAULT_PRICING};
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const $=id=>document.getElementById(id);
 let PIN=null,BK=new Map();
 const today=new Date();today.setHours(0,0,0,0);
 let view=new Date(today.getFullYear(),today.getMonth(),1);
-const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const key=dayKey;
 const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=d=>DAYN[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800)}
@@ -180,9 +229,9 @@ $('pin').onkeydown=e=>{if(e.key==='Enter')login($('pin').value.trim())};
 const saved=store.get('pin_'+SLUG);if(saved&&SB.url)login(saved,true);
 
 async function load(){
-  const r=await sbFetch(`/rest/v1/booked_days?slug=eq.${SLUG}&select=day,note&order=day`);
-  BK=new Map((r.ok?await r.json():[]).map(x=>[x.day,x.note||'']));
-  render();
+  const [r,pr]=await Promise.all([sbFetch(`/rest/v1/booked_days?slug=eq.${SLUG}&select=day,note&order=day`),loadPricing(SLUG)]);
+  BK=new Map((r.ok?await r.json():[]).map(x=>[x.day,x.note||'']));P=pr;
+  render();renderPricing();
 }
 function render(){
   $('mlabel').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
@@ -192,14 +241,16 @@ function render(){
   const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
   for(let day=1;day<=n;day++){
     const d=new Date(view.getFullYear(),view.getMonth(),day),k=key(d),el=document.createElement('div');
-    el.textContent=day;el.className='d '+(BK.has(k)?'busy':'free');el.dataset.k=k;
+    const pi=priceInfo(d,P);el.className='d '+(BK.has(k)?'busy':'free')+(pi.kind==='weekend'?' wk':pi.kind==='season'?' ss':'');el.dataset.k=k;
+    el.innerHTML='<span>'+day+'</span><small class="pr">'+pi.price+'</small>';
     if(d<today)el.classList.add('past');else el.onclick=()=>openSheet(k);
     if(+d===+today)el.classList.add('today');
     box.appendChild(el);
   }
   // stats
   const ym=key(today).slice(0,7),mDays=[...BK.keys()].filter(k=>k.startsWith(ym)).length;
-  $('stMonth').textContent=mDays;$('stIncome').textContent=(mDays*PRICE).toLocaleString('en-US');
+  const inc=[...BK.keys()].filter(k=>k.startsWith(ym)).reduce((s,k)=>s+priceInfo(parse(k),P).price,0);
+  $('stMonth').textContent=mDays;$('stIncome').textContent=inc.toLocaleString('en-US');
   const up=[...BK.keys()].filter(k=>parse(k)>=today).sort();
   $('stNext').textContent=up.length?parse(up[0]).getDate()+' '+MONTHS[parse(up[0]).getMonth()]:'—';
   $('list').innerHTML=up.length?up.slice(0,30).map(k=>`<div class="it"><div><b>${fmt(parse(k))}</b><small>${(BK.get(k)||'بدون ملاحظة').replace(/</g,'&lt;')}</small></div><button data-k="${k}">فتح</button></div>`).join(''):'<div class="empty">ما فيه حجوزات قادمة</div>';
@@ -235,6 +286,31 @@ $('pinClose').onclick=closePin;$('bg2').onclick=closePin;
 $('savePin').onclick=async()=>{const np=$('newPin').value.trim();if(np.length<4){toast('الرمز قصير');return}
   const r=await rpc('change_pin',{p_slug:SLUG,p_old:PIN,p_new:np});
   if(r.ok){PIN=np;store.set('pin_'+SLUG,np);closePin();toast('تم تغيير الرمز ✓')}else toast('ما انحفظ')};
+// tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tCal').classList.toggle('hide',b.dataset.t!=='tCal');$('tPrice').classList.toggle('hide',b.dataset.t!=='tPrice')});
+// pricing
+let WK=[4,5];
+function renderPricing(){
+  $('pBase').value=P.base;$('pWk').value=P.weekend_price||'';WK=[...(P.weekend_days||[])];
+  $('wkDays').innerHTML=DAYN.map((n,i)=>`<button type="button" data-i="${i}" class="${WK.includes(i)?'on':''}">${n}</button>`).join('');
+  $('wkDays').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;WK=WK.includes(i)?WK.filter(x=>x!==i):[...WK,i];b.classList.toggle('on')});
+  const rs=P.rules||[];
+  $('rules').innerHTML=rs.length?rs.map(r=>`<div class="rule"><div><b>${(r.label||'فترة').replace(/</g,'&lt;')}</b><small>${fmt(parse(r.start))} ← ${fmt(parse(r.end))}</small></div><span class="pp">${r.price} ريال</span><button data-id="${r.id}">حذف</button></div>`).join(''):'<div class="empty">ما فيه فترات خاصة</div>';
+  $('rules').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const r=await rpc('delete_price_rule',{p_slug:SLUG,p_pin:PIN,p_id:+b.dataset.id});
+    if(r.ok){toast('تم الحذف ✓');load()}else toast('ما انحذف')});
+}
+$('savePrice').onclick=async()=>{
+  const base=parseInt($('pBase').value),wk=parseInt($('pWk').value)||0;
+  if(!(base>0)){toast('اكتب السعر الأساسي');return}
+  const r=await rpc('set_pricing',{p_slug:SLUG,p_pin:PIN,p_base:base,p_weekend_price:wk,p_weekend_days:WK.sort()});
+  if(r.ok){toast('تم حفظ الأسعار ✓');load()}else toast('ما انحفظ')};
+$('addRule').onclick=async()=>{
+  const st=$('rStart').value,en=$('rEnd').value,pr=parseInt($('rPrice').value),lb=$('rLabel').value.trim();
+  if(!st||!en||!(pr>0)){toast('حدد الفترة والسعر');return}
+  if(en<st){toast('تاريخ النهاية قبل البداية');return}
+  const r=await rpc('add_price_rule',{p_slug:SLUG,p_pin:PIN,p_start:st,p_end:en,p_price:pr,p_label:lb||null});
+  if(r.ok){['rStart','rEnd','rPrice','rLabel'].forEach(i=>$(i).value='');toast('تمت إضافة الفترة ✓');load()}else toast('ما انحفظ')};
 setInterval(()=>{if(PIN&&document.visibilityState==='visible')load()},60000);
 </script>
 </body>

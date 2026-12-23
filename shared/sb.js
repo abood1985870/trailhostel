@@ -6,3 +6,18 @@ window.loadBooked=async slug=>{
   try{const r=await fetch('booked.json?'+Date.now());if(r.ok)return(await r.json()).booked||[]}catch(e){}
   return[];
 };
+// الأسعار: موسم > ويكند > أساسي
+window.DEFAULT_PRICING={base:500,weekend_price:null,weekend_days:[4,5],rules:[]};
+window.loadPricing=async slug=>{
+  if(SB.url){try{const r=await sbFetch('/rest/v1/rpc/get_pricing',{method:'POST',body:JSON.stringify({p_slug:slug})});if(r.ok){const j=await r.json();if(j&&j.base)return j}}catch(e){}}
+  return {...DEFAULT_PRICING};
+};
+window.dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+window.priceInfo=(d,P)=>{
+  const k=dayKey(d);let rule=null;
+  for(const r of (P.rules||[]))if(r.start<=k&&k<=r.end&&(!rule||r.start>=rule.start))rule=r;
+  if(rule)return{price:rule.price,kind:'season',label:rule.label||'موسم'};
+  if(P.weekend_price&&(P.weekend_days||[]).includes(d.getDay()))return{price:P.weekend_price,kind:'weekend',label:'ويكند'};
+  return{price:P.base,kind:'base',label:''};
+};
+window.minPrice=P=>Math.min(P.base,...(P.weekend_price?[P.weekend_price]:[]),...(P.rules||[]).map(r=>r.price));
