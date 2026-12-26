@@ -79,7 +79,7 @@ input:focus{outline:none;border-color:var(--blue)}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="../shared/sb.js?v=4"></script>
+<script src="../shared/sb.js?v=5"></script>
 <script>
 const $=id=>document.getElementById(id);
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -110,7 +110,7 @@ function render(){
     const exp=left<=0;exp?off++:on++;
     const cls=exp?'off':left<=5?'warn':'ok',txt=exp?'منتهي':'فعال — باقي '+left+' يوم';
     return `<div class="card ch" data-s="${esc(c.slug)}">
-      <div class="hd"><div><b>${esc(c.name)}</b><div class="meta">ينتهي: ${fmt(u)} · حجوزات قادمة: ${c.upcoming}</div></div><span class="badge ${cls}">${txt}</span></div>
+      <div class="hd"><div><b>${esc(c.name)}</b><div class="meta">ينتهي: ${fmt(u)} · حجوزات قادمة: ${c.upcoming}${c.phone?'':' · <b style="color:var(--red)">بدون رقم واتساب</b>'}</div></div><span class="badge ${cls}">${txt}</span></div>
       <div class="btns">
         <button class="g" data-a="14">+ أسبوعين</button>
         <button class="g" data-a="30">+ شهر</button>
@@ -120,12 +120,14 @@ function render(){
         <a href="../${esc(c.slug)}/admin/" target="_blank">لوحته</a>
       </div>
       <div class="dt"><input type="date" value="${c.active_until}"><button class="btn" data-a="date">حفظ التاريخ</button></div>
+      <div class="dt"><input class="ph" inputmode="tel" value="${c.phone?'0'+String(c.phone).replace(/^966/,''):''}" placeholder="واتساب الحجوزات 05XXXXXXXX"><button class="btn" data-a="phone">حفظ الرقم</button></div>
     </div>`}).join('')||'<div class="card">ما فيه عملاء</div>';
   $('kAll').textContent=D.chalets.length;$('kOn').textContent=on;$('kOff').textContent=off;
   document.querySelectorAll('.ch').forEach(card=>{
     const slug=card.dataset.s,c=D.chalets.find(x=>x.slug===slug);
     card.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
       const a=b.dataset.a,today=parse(D.today),cur=parse(c.active_until);let until;
+      if(a==='phone'){const r=await rpc('admin_set_chalet_phone',{p_pin:PIN,p_slug:slug,p_phone:card.querySelector('.ph').value});toast(r.ok?'تم حفظ الرقم ✓':'ما انحفظ');reload();return}
       if(a==='lock'){if(!confirmLock(c))return;until=addDays(today,-1)}
       else if(a==='date'){const v=card.querySelector('input[type=date]').value;if(!v)return;until=parse(v)}
       else{const base=cur<today?addDays(today,-1):cur;until=addDays(base,+a)}

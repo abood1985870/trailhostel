@@ -180,10 +180,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
 
   <section>
     <h2>جولة بالفيديو</h2>
-    <div class="vid">
-      <video src="tour.mp4" poster="img/tour-poster.jpg" controls playsinline preload="none"></video>
-    </div>
+    <div class="vid"><video src="tour.mp4" poster="img/tour-poster.jpg" controls playsinline preload="none"></video></div>
   </section>
+
 
   <section>
     <h2>الصور</h2>
@@ -247,7 +246,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
     <details><summary>هل يناسب المناسبات؟</summary><p>نعم، للعوائل والشباب والمناسبات. اكتب تفاصيل مناسبتك في الملاحظات.</p></details>
   </section>
 
-  <footer>صفحة الحجز من qanoai — حائل</footer>
+  <footer>صفحة الحجز من qanoai</footer>
 </main>
 
 <div class="lb" id="lb">
@@ -261,14 +260,14 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px
 <nav class="bar">
   <div class="wrap">
     <div class="p"><b><span id="barPrice">500</span> ريال</b><small>يبدأ من · لليوم</small></div>
-    <a class="call" href="tel:+966551256285" aria-label="اتصال">📞</a>
+    <a class="call" id="callBtn" href="tel:+966551256285" aria-label="اتصال">📞</a>
     <a class="go" href="#book">احجز الآن</a>
   </div>
 </nav>
 
-<script src="../shared/sb.js?v=4"></script>
+<script src="../shared/sb.js?v=5"></script>
 <script>
-const PHONE="966551256285", NAME="شاليه الجبل";
+let PHONE="966551256285";const NAME="شاليه الجبل";
 let P={...DEFAULT_PRICING};
 
 /* hero dots */
@@ -282,7 +281,7 @@ document.getElementById('share').onclick=async()=>{const d={title:NAME,text:NAME
   try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(location.href);alert('تم نسخ الرابط')}}catch(e){}};
 
 /* gallery */
-const PH=[["majlis-wide","مجلس الكنب"],["majlis","مجلس الكنب"],["majlis-floor","المجلس الأرضي"],["tent-out","الخيمة الخارجية"],["tent-wide","داخل الخيمة"],["tent-coffee","ركن القهوة والشاي"],["outdoor","الجلسة الخارجية"],["courtyard","الحوش"],["bath","دورات المياه"]];
+const PH=[["majlis-wide", "مجلس الكنب"], ["majlis", "مجلس الكنب"], ["majlis-floor", "المجلس الأرضي"], ["tent-out", "الخيمة الخارجية"], ["tent-wide", "داخل الخيمة"], ["tent-coffee", "ركن القهوة والشاي"], ["outdoor", "الجلسة الخارجية"], ["courtyard", "الحوش"], ["bath", "دورات المياه"]];
 const grid=document.getElementById('grid');
 PH.forEach(([f,c],i)=>{const b=document.createElement('button');b.innerHTML=`<img src="img/${f}-s.jpg" alt="${c}" loading="lazy"><span>${c}</span>`;b.onclick=()=>openLb(i);grid.appendChild(b)});
 const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');let li=0;
@@ -355,6 +354,7 @@ let type='عائلة';
 document.querySelectorAll('#seg button').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');type=btn.textContent});
 
 document.getElementById('go').onclick=()=>{
+  if(!PHONE){err.textContent='رقم الحجز غير متوفر حالياً، جرّب بعد شوي.';return}
   const nm=document.getElementById('nm');
   if(!nm.value.trim()){nm.focus();nm.style.borderColor='#d9534f';return}
   const end=b||a,n=Math.round((end-a)/864e5)+1;
@@ -366,14 +366,14 @@ document.getElementById('go').onclick=()=>{
   window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
 };
 
-Promise.all([loadBooked('aljabal'),loadPricing('aljabal')]).then(([l,pr])=>{BOOKED=new Set(l);P=pr;applyPrices();render();update();
+Promise.all([loadBooked('aljabal'),loadPricing('aljabal')]).then(([l,pr])=>{BOOKED=new Set(l);P=pr;if(P.phone){PHONE=P.phone;document.getElementById('callBtn').href='tel:+'+PHONE}if(!PHONE)document.getElementById('callBtn').style.display='none';applyPrices();render();update();
   if(subStatus(P).expired){document.getElementById('bookCard').classList.add('hide');document.getElementById('paused').classList.remove('hide');
     document.getElementById('pausedWa').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('السلام عليكم، أبي أستفسر عن حجز '+NAME);}});
-function applyPrices(){const m=minPrice(P),same=m===P.base&&!P.weekend_price&&!(P.rules||[]).length;
+function applyPrices(){const m=minPrice(P),same=m===P.base&&!P.weekend_price&&!Object.keys(P.weekday_prices||{}).length&&!(P.rules||[]).length;
   document.getElementById('heroPrice').textContent=m;document.getElementById('barPrice').textContent=m;
   document.getElementById('fromTxt').style.display=same?'none':'';
   document.querySelector('.bar .p small').textContent=same?'لليوم · '+NAME:'يبدأ من · لليوم';
-  let t=P.base+' ريال لليوم';if(P.weekend_price)t+='، والويكند '+P.weekend_price+' ريال';if((P.rules||[]).length)t+='، وفيه أسعار خاصة لبعض الفترات';
+  let t=P.base+' ريال لليوم';if(P.weekend_price)t+='، والويكند '+P.weekend_price+' ريال';Object.entries(P.weekday_prices||{}).forEach(([d,v])=>t+='، و'+DAYN[d]+' '+v+' ريال');if((P.rules||[]).length)t+='، وفيه أسعار خاصة لبعض الفترات';
   document.getElementById('faqPrice').textContent=t+'. سعر كل يوم مكتوب تحته في التقويم.';}
 render();
 </script>

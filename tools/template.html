@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{NAME}} — {{CITY}} | احجز يومك</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{NAME}} — {{CITY}}">
+<meta property="og:description" content="{{OG_DESC}}">
+<meta property="og:image" content="https://abood1985870.github.io/trailhostel/{{SLUG}}/img/{{OG_IMG}}.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3b2a1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b1f16; --brown:#3b2a1e; --sand:#f6efe4; --card:#fffaf2; --gold:#c8913a; --gold-d:#a8741f;
+  --muted:#7a6a5a; --line:#eadfcd;
+  --free:#dff3e3; --free-b:#9fd3ab; --free-t:#1f6b35;
+  --busy:#fbe1e1; --busy-b:#efb3b3; --busy-t:#a33b3b;
+  --sel:#c8913a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--sand);color:var(--ink);line-height:1.6;padding-bottom:86px}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* HERO */
+.hero{position:relative;background:#000}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:min(72vh,620px)}
+.slides::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(transparent,rgba(20,12,6,.85));pointer-events:none}
+.hero-txt{position:absolute;inset:auto 0 0 0;z-index:2;color:#fff;padding:0 18px 22px}
+.hero-txt .loc{font-size:14px;opacity:.85}
+.hero-txt h1{font-size:34px;font-weight:800;line-height:1.2;margin:2px 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);padding:3px 11px;border-radius:99px;font-size:13px}
+.price-badge{position:absolute;top:14px;right:14px;z-index:3;background:var(--gold);color:#fff;padding:8px 14px;border-radius:14px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);text-align:center;line-height:1.15}
+.price-badge small{display:block;font-weight:500;font-size:11px;opacity:.9}
+.share{position:absolute;top:14px;left:14px;z-index:3;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.dots{position:absolute;bottom:8px;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:5px}
+.dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.45);transition:.25s}
+.dots i.on{width:18px;background:#fff}
+
+/* SECTIONS */
+section{padding:26px 0 6px}
+h2{font-size:21px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:5px;height:22px;border-radius:3px;background:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
+.feat .ic{font-size:24px;width:42px;height:42px;display:grid;place-items:center;background:#f3e6d0;border-radius:12px;flex:0 0 42px}
+.feat b{display:block;font-size:15px}
+.feat small{color:var(--muted);font-size:12.5px}
+.who{display:flex;gap:8px;margin-top:12px}
+.who div{flex:1;text-align:center;background:var(--brown);color:#f6e7cf;border-radius:14px;padding:10px 4px;font-weight:700;font-size:14px}
+.who div span{display:block;font-size:20px}
+
+/* VIDEO */
+.vid{position:relative;border-radius:18px;overflow:hidden;background:#000;max-width:380px;margin:0 auto;aspect-ratio:9/16}
+.vid video{width:100%;height:100%;object-fit:cover}
+
+/* GALLERY */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{border:0;padding:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;aspect-ratio:3/4;position:relative}
+.grid img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.grid button:hover img{transform:scale(1.05)}
+.grid button span{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11.5px;padding:14px 6px 5px;text-align:center}
+.lb{position:fixed;inset:0;background:rgba(10,6,3,.94);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column}
+.lb.on{display:flex}
+.lb img{max-height:82vh;max-width:94vw;border-radius:10px}
+.lb p{color:#fff;margin-top:10px}
+.lb .x,.lb .nv{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
+.lb .x{top:16px;left:16px}
+.lb .nv.p{right:10px;top:50%}.lb .nv.n{left:10px;top:50%}
+
+/* CALENDAR */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font-size:17px}
+.cal-head button{background:#f3e6d0;border:0;width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer;color:var(--brown)}
+.cal-head button:disabled{opacity:.35;cursor:default}
+.wd,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.wd div{font-size:12px;color:var(--muted);font-weight:700;padding-bottom:4px}
+.d{aspect-ratio:1;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1.1;border:1.5px solid transparent;user-select:none;position:relative}
+.d .pr{font-size:10px;font-weight:700;margin-top:2px;opacity:.85}
+.d.wk .pr{color:#8a5a00}.d.ss .pr{color:#b04a00}
+.d.sel .pr,.d.mid .pr{color:inherit}
+.d.free{background:var(--free);border-color:var(--free-b);color:var(--free-t);cursor:pointer}
+.d.free:hover{filter:brightness(.96)}
+.d.busy{background:repeating-linear-gradient(135deg,var(--busy) 0 6px,#f6cfcf 6px 9px);border-color:var(--busy-b);color:var(--busy-t);text-decoration:line-through;cursor:not-allowed;opacity:.9}
+.d.past{color:#c4b8a8;background:#f1ebe1}
+.d.today::after{content:"";position:absolute;top:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.d.sel{background:var(--sel)!important;border-color:var(--gold-d)!important;color:#fff!important}
+.d.mid{background:#f0d9b0!important;border-color:#e2c48f!important;color:var(--brown)!important}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px;border:1px solid}
+.hint{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+.err{color:var(--busy-t);font-size:13.5px;margin-top:8px;min-height:20px;font-weight:700}
+
+/* SUMMARY + FORM */
+.sum{display:none;margin-top:14px;background:var(--brown);color:#f6e7cf;border-radius:16px;padding:14px}
+.sum.on{display:block}
+.hide{display:none!important}
+.sum .row{display:flex;justify-content:space-between;padding:3px 0;font-size:14.5px}
+.sum .tot{border-top:1px dashed rgba(246,231,207,.35);margin-top:6px;padding-top:8px;font-size:18px;font-weight:800;color:#ffd58a}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:#1fa855;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px rgba(31,168,85,.3)}
+.btn:disabled{background:#a9b8ad;box-shadow:none;cursor:not-allowed}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+
+/* FAQ */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin-top:8px;color:var(--muted);font-size:14.5px}
+
+/* STICKY BAR */
+.bar{position:fixed;bottom:0;inset-inline:0;z-index:40;background:rgba(255,250,242,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;gap:10px;padding:0}
+.bar .p{flex:1;line-height:1.2}
+.bar .p b{font-size:20px;font-weight:800}
+.bar .p small{display:block;color:var(--muted);font-size:12px}
+.bar a{text-decoration:none;border-radius:13px;padding:12px 16px;font-weight:800}
+.bar .go{background:var(--gold);color:#fff}
+.bar .call{background:#f3e6d0;color:var(--brown);padding:12px 13px}
+
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:28px 0 10px}
+@media(min-width:620px){.feats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="slides" id="slides">
+{{SLIDES}}
+  </div>
+  <div class="price-badge"><small id="fromTxt">يبدأ من</small><span id="heroPrice">500</span> ريال<small>لليوم</small></div>
+  <button class="share" id="share">مشاركة ↗</button>
+  <div class="hero-txt">
+    <div class="loc">📍 {{CITY}}</div>
+    <h1>{{NAME}}</h1>
+    <div class="tags">{{TAGS}}</div>
+  </div>
+  <div class="dots" id="dots"></div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>وش فيه {{UNIT}}؟</h2>
+    <div class="feats">
+{{FEATS}}
+    </div>
+    <div class="who">{{WHO}}</div>
+  </section>
+
+{{VIDEO}}
+  <section>
+    <h2>الصور</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+{{MAP}}  <section id="book">
+    <h2>اختر يومك واحجز</h2>
+    <div class="card hide" id="paused">
+      <h3 style="font-size:18px;margin-bottom:6px">الحجز الإلكتروني متوقف مؤقتاً</h3>
+      <p class="hint">للحجز والاستفسار تواصل مع صاحب {{UNIT}} مباشرة.</p>
+      <a class="btn" id="pausedWa" target="_blank" rel="noopener">تواصل على الواتساب</a>
+    </div>
+    <div class="card" id="bookCard">
+      <p class="hint">اضغط على يوم الدخول ثم يوم الخروج (أو نفس اليوم ليوم واحد). السعر مكتوب تحت كل يوم.</p>
+      <div class="cal-head">
+        <button id="prev" aria-label="الشهر السابق">›</button>
+        <b id="mlabel"></b>
+        <button id="next" aria-label="الشهر التالي">‹</button>
+      </div>
+      <div class="wd"><div>أحد</div><div>اثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div></div>
+      <div class="days" id="days"></div>
+      <div class="legend">
+        <span><i style="background:var(--free);border-color:var(--free-b)"></i>متاح</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--busy) 0 4px,#f6cfcf 4px 6px);border-color:var(--busy-b)"></i>محجوز</span>
+        <span><i style="background:var(--sel);border-color:var(--gold-d)"></i>اختيارك</span>
+      </div>
+      <div class="err" id="err"></div>
+
+      <div class="sum" id="sum">
+        <div class="row"><span>الدخول</span><b id="sIn"></b></div>
+        <div class="row"><span>الخروج</span><b id="sOut"></b></div>
+        <div class="row"><span>عدد الأيام</span><b id="sN"></b></div>
+        <div class="row tot"><span>الإجمالي</span><span id="sTot"></span></div>
+      </div>
+
+      <label for="nm">الاسم</label>
+      <input id="nm" placeholder="اسمك الكريم" autocomplete="name">
+      <label>نوع الحجز</label>
+      <div class="seg" id="seg">{{TYPES}}</div>
+      <label for="nt">ملاحظات (اختياري)</label>
+      <textarea id="nt" rows="2" placeholder="مثال: عدد الأشخاص، وقت الوصول المتوقع"></textarea>
+
+      <button class="btn" id="go" disabled>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.1z"/></svg>
+        <span id="goTxt">اختر التاريخ أولاً</span>
+      </button>
+      <p class="note">يتأكد الحجز بعد رد صاحب {{UNIT}} عليك في الواتساب.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>أسئلة متكررة</h2>
+    <details><summary>كم السعر؟</summary><p id="faqPrice">500 ريال لليوم. سعر كل يوم مكتوب تحته في التقويم.</p></details>
+    <details><summary>كيف أحجز؟</summary><p>اختر الأيام من التقويم، اكتب اسمك ونوع الحجز، واضغط زر الواتساب. توصل رسالتك جاهزة لصاحب {{UNIT}} ويرد عليك ويأكد الحجز.</p></details>
+{{FAQ}}
+  </section>
+
+  <footer>صفحة الحجز من qanoai</footer>
+</main>
+
+<div class="lb" id="lb">
+  <button class="x" id="lbx" aria-label="إغلاق">✕</button>
+  <button class="nv p" id="lbp" aria-label="السابق">›</button>
+  <img id="lbi" alt="">
+  <p id="lbc"></p>
+  <button class="nv n" id="lbn" aria-label="التالي">‹</button>
+</div>
+
+<nav class="bar">
+  <div class="wrap">
+    <div class="p"><b><span id="barPrice">500</span> ريال</b><small>يبدأ من · لليوم</small></div>
+    <a class="call" id="callBtn" href="tel:+{{PHONE}}" aria-label="اتصال">📞</a>
+    <a class="go" href="#book">احجز الآن</a>
+  </div>
+</nav>
+
+<script src="../shared/sb.js?v=5"></script>
+<script>
+let PHONE="{{PHONE}}";const NAME="{{NAME}}";
+let P={...DEFAULT_PRICING};
+
+/* hero dots */
+const slides=document.getElementById('slides'), dots=document.getElementById('dots');
+[...slides.children].forEach((_,i)=>{const d=document.createElement('i');if(!i)d.className='on';dots.appendChild(d)});
+slides.addEventListener('scroll',()=>{const i=Math.round(Math.abs(slides.scrollLeft)/slides.clientWidth);[...dots.children].forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true});
+setInterval(()=>{const w=slides.clientWidth,n=slides.children.length,i=Math.round(Math.abs(slides.scrollLeft)/w);slides.scrollTo({left:((i+1)%n)*w*(getComputedStyle(slides).direction==='rtl'?-1:1),behavior:'smooth'})},4500);
+
+/* share */
+document.getElementById('share').onclick=async()=>{const d={title:NAME,text:NAME+' — {{CITY}} · احجز يومك',url:location.href};
+  try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(location.href);alert('تم نسخ الرابط')}}catch(e){}};
+
+/* gallery */
+const PH={{PH}};
+const grid=document.getElementById('grid');
+PH.forEach(([f,c],i)=>{const b=document.createElement('button');b.innerHTML=`<img src="img/${f}-s.jpg" alt="${c}" loading="lazy"><span>${c}</span>`;b.onclick=()=>openLb(i);grid.appendChild(b)});
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');let li=0;
+function openLb(i){li=(i+PH.length)%PH.length;lbi.src=`img/${PH[li][0]}.jpg`;lbc.textContent=PH[li][1];lb.classList.add('on')}
+document.getElementById('lbx').onclick=()=>lb.classList.remove('on');
+document.getElementById('lbn').onclick=()=>openLb(li+1);
+document.getElementById('lbp').onclick=()=>openLb(li-1);
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')openLb(li+1);if(e.key==='ArrowRight')openLb(li-1)});
+let tx=0;lb.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)openLb(li+(dx<0?-1:1))});
+
+/* calendar */
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+let BOOKED=new Set();
+const today=new Date();today.setHours(0,0,0,0);
+let view=new Date(today.getFullYear(),today.getMonth(),1);
+const maxView=new Date(today.getFullYear(),today.getMonth()+5,1);
+let a=null,b=null;
+const key=dayKey;
+const rangeDays=(x,y)=>{const o=[];for(let d=new Date(x);d<=y;d.setDate(d.getDate()+1))o.push(new Date(d));return o};
+const total=(x,y)=>rangeDays(x,y).reduce((s,d)=>s+priceInfo(d,P).price,0);
+const fmt=d=>DAYN[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];
+const err=document.getElementById('err');
+
+function render(){
+  document.getElementById('mlabel').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
+  document.getElementById('prev').disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
+  document.getElementById('next').disabled=view>=maxView;
+  const box=document.getElementById('days');box.innerHTML='';
+  for(let i=0;i<view.getDay();i++)box.appendChild(document.createElement('div'));
+  const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let day=1;day<=n;day++){
+    const d=new Date(view.getFullYear(),view.getMonth(),day),k=key(d),el=document.createElement('div');
+    el.className='d';el.innerHTML='<span>'+day+'</span>';
+    if(d<today)el.classList.add('past');
+    else if(BOOKED.has(k)){el.classList.add('busy');el.title='محجوز'}
+    else{const pi=priceInfo(d,P);el.classList.add('free');el.innerHTML+='<small class="pr">'+pi.price+'</small>';if(pi.kind==='weekend')el.classList.add('wk');if(pi.kind==='season'){el.classList.add('ss');el.title=pi.label}el.onclick=()=>pick(d)}
+    if(+d===+today)el.classList.add('today');
+    if(a&&+d===+a||b&&+d===+b)el.classList.add('sel');
+    else if(a&&b&&d>a&&d<b)el.classList.add('mid');
+    box.appendChild(el);
+  }
+}
+function pick(d){
+  err.textContent='';
+  if(!a||b){a=d;b=null}
+  else if(d<a){a=d}
+  else{
+    for(let x=new Date(a);x<=d;x.setDate(x.getDate()+1)){if(BOOKED.has(key(x))){err.textContent='فيه يوم محجوز داخل الفترة، اختر فترة ثانية.';a=d;b=null;render();update();return}}
+    b=d;
+  }
+  render();update();
+}
+function update(){
+  const s=document.getElementById('sum'),go=document.getElementById('go'),t=document.getElementById('goTxt');
+  if(!a){s.classList.remove('on');go.disabled=true;t.textContent='اختر التاريخ أولاً';return}
+  const end=b||a,n=Math.round((end-a)/864e5)+1;
+  document.getElementById('sIn').textContent=fmt(a);
+  document.getElementById('sOut').textContent=fmt(end);
+  document.getElementById('sN').textContent=n+(n===1?' يوم':n===2?' يومين':n<=10?' أيام':' يوم');
+  document.getElementById('sTot').textContent=total(a,end).toLocaleString('en-US')+' ريال';
+  s.classList.add('on');go.disabled=false;t.textContent='أرسل طلب الحجز على الواتساب';
+}
+document.getElementById('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+document.getElementById('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+
+let type='عائلة';
+document.querySelectorAll('#seg button').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');type=btn.textContent});
+
+document.getElementById('go').onclick=()=>{
+  if(!PHONE){err.textContent='رقم الحجز غير متوفر حالياً، جرّب بعد شوي.';return}
+  const nm=document.getElementById('nm');
+  if(!nm.value.trim()){nm.focus();nm.style.borderColor='#d9534f';return}
+  const end=b||a,n=Math.round((end-a)/864e5)+1;
+  const nt=document.getElementById('nt').value.trim();
+  const msg=`السلام عليكم، أبي أحجز ${NAME}\n\n`+
+    `الاسم: ${nm.value.trim()}\nنوع الحجز: ${type}\n`+
+    `الدخول: ${fmt(a)} (${key(a)})\nالخروج: ${fmt(end)} (${key(end)})\n`+
+    `عدد الأيام: ${n}\nالإجمالي: ${total(a,end)} ريال`+(nt?`\nملاحظات: ${nt}`:'')+`\n\nهل الموعد متاح؟`;
+  window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
+};
+
+Promise.all([loadBooked('{{SLUG}}'),loadPricing('{{SLUG}}')]).then(([l,pr])=>{BOOKED=new Set(l);P=pr;if(P.phone){PHONE=P.phone;document.getElementById('callBtn').href='tel:+'+PHONE}if(!PHONE)document.getElementById('callBtn').style.display='none';applyPrices();render();update();
+  if(subStatus(P).expired){document.getElementById('bookCard').classList.add('hide');document.getElementById('paused').classList.remove('hide');
+    document.getElementById('pausedWa').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('السلام عليكم، أبي أستفسر عن حجز '+NAME);}});
+function applyPrices(){const m=minPrice(P),same=m===P.base&&!P.weekend_price&&!Object.keys(P.weekday_prices||{}).length&&!(P.rules||[]).length;
+  document.getElementById('heroPrice').textContent=m;document.getElementById('barPrice').textContent=m;
+  document.getElementById('fromTxt').style.display=same?'none':'';
+  document.querySelector('.bar .p small').textContent=same?'لليوم · '+NAME:'يبدأ من · لليوم';
+  let t=P.base+' ريال لليوم';if(P.weekend_price)t+='، والويكند '+P.weekend_price+' ريال';Object.entries(P.weekday_prices||{}).forEach(([d,v])=>t+='، و'+DAYN[d]+' '+v+' ريال');if((P.rules||[]).length)t+='، وفيه أسعار خاصة لبعض الفترات';
+  document.getElementById('faqPrice').textContent=t+'. سعر كل يوم مكتوب تحته في التقويم.';}
+render();
+</script>
+</body>
+</html>

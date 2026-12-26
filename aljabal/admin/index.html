@@ -84,6 +84,9 @@ input:focus{outline:none;border-color:var(--gold)}
 .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
 .chips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.dp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.dp label{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:700;font-size:14px}
+.dp label span{flex:0 0 58px}.dp input{margin:0;border:0;padding:8px 4px;text-align:center}
 .rule{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .rule:last-child{border:0}.rule b{font-size:15px}.rule small{display:block;color:var(--muted);font-size:12.5px}
 .rule .pp{font-weight:800;color:#b04a00;white-space:nowrap}
@@ -146,15 +149,20 @@ input:focus{outline:none;border-color:var(--gold)}
 
     <div id="tPrice" class="hide">
       <div class="card">
-        <h2>السعر الأساسي والويكند</h2>
-        <div class="row2">
-          <div><label class="fl" for="pBase">السعر الأساسي</label><input id="pBase" type="number" inputmode="numeric" min="1"></div>
-          <div><label class="fl" for="pWk">سعر الويكند</label><input id="pWk" type="number" inputmode="numeric" min="0" placeholder="نفس الأساسي"></div>
-        </div>
-        <label class="fl">أيام الويكند</label>
-        <div class="chips" id="wkDays"></div>
-        <p class="sub">اترك سعر الويكند فاضي إذا نفس السعر الأساسي.</p>
+        <h2>أسعار الأيام</h2>
+        <label class="fl" for="pBase">السعر الأساسي (لكل الأيام)</label>
+        <input id="pBase" type="number" inputmode="numeric" min="1">
+        <label class="fl">سعر خاص لأيام معينة</label>
+        <div id="dayPrices" class="dp"></div>
+        <p class="sub">اترك اليوم فاضي إذا سعره نفس الأساسي. مثال: الخميس 900 والجمعة 1000.</p>
         <button class="btn" id="savePrice">حفظ الأسعار</button>
+      </div>
+
+      <div class="card">
+        <h2>رقم واتساب الحجوزات</h2>
+        <p class="hint">طلبات الحجز توصل على هذا الرقم.</p>
+        <input id="pPhone" inputmode="tel" placeholder="05XXXXXXXX">
+        <button class="btn" id="savePhone">حفظ الرقم</button>
       </div>
 
       <div class="card">
@@ -214,7 +222,7 @@ input:focus{outline:none;border-color:var(--gold)}
 
 <div class="toast" id="toast"></div>
 
-<script src="../../shared/sb.js?v=4"></script>
+<script src="../../shared/sb.js?v=5"></script>
 <script>
 const SLUG="aljabal";
 let P={...DEFAULT_PRICING};
@@ -295,7 +303,7 @@ async function setDay(booked){
 $('doBook').onclick=()=>setDay(true);$('doFree').onclick=()=>setDay(false);
 
 $('shareBtn').onclick=async()=>{const url=new URL('../',location.href).href;
-  try{if(navigator.share)await navigator.share({title:'شاليه الجبل',text:'احجز شاليه الجبل — حائل',url});else{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط')}}catch(e){}};
+  try{if(navigator.share)await navigator.share({title:'شاليه الجبل',text:'احجز شاليه الجبل',url});else{await navigator.clipboard.writeText(url);toast('تم نسخ الرابط')}}catch(e){}};
 $('outBtn').onclick=()=>{store.del('pin_'+SLUG);location.reload()};
 $('pinBtn').onclick=()=>{$('newPin').value='';$('pinSheet').classList.add('on');$('bg2').classList.add('on')};
 const closePin=()=>{$('pinSheet').classList.remove('on');$('bg2').classList.remove('on')};
@@ -317,11 +325,10 @@ function renderSub(){
 // tabs
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tCal').classList.toggle('hide',b.dataset.t!=='tCal');$('tPrice').classList.toggle('hide',b.dataset.t!=='tPrice')});
 // pricing
-let WK=[4,5];
 function renderPricing(){
-  $('pBase').value=P.base;$('pWk').value=P.weekend_price||'';WK=[...(P.weekend_days||[])];
-  $('wkDays').innerHTML=DAYN.map((n,i)=>`<button type="button" data-i="${i}" class="${WK.includes(i)?'on':''}">${n}</button>`).join('');
-  $('wkDays').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;WK=WK.includes(i)?WK.filter(x=>x!==i):[...WK,i];b.classList.toggle('on')});
+  $('pBase').value=P.base;$('pPhone').value=P.phone?('0'+String(P.phone).replace(/^966/,'')):'';
+  const wp={...(P.weekday_prices||{})};if(P.weekend_price)(P.weekend_days||[]).forEach(d=>{if(!wp[d])wp[d]=P.weekend_price});
+  $('dayPrices').innerHTML=DAYN.map((n,i)=>`<label><span>${n}</span><input type="number" inputmode="numeric" min="1" data-d="${i}" value="${wp[i]||''}" placeholder="${P.base}"></label>`).join('');
   const rs=P.rules||[];
   $('rules').innerHTML=rs.length?rs.map(r=>`<div class="rule"><div><b>${(r.label||'فترة').replace(/</g,'&lt;')}</b><small>${fmt(parse(r.start))} ← ${fmt(parse(r.end))}</small></div><span class="pp">${r.price} ريال</span><button data-id="${r.id}">حذف</button></div>`).join(''):'<div class="empty">ما فيه فترات خاصة</div>';
   $('rules').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
@@ -329,10 +336,14 @@ function renderPricing(){
     if(r.ok){toast('تم الحذف ✓');load()}else toast('ما انحذف')});
 }
 $('savePrice').onclick=async()=>{
-  const base=parseInt($('pBase').value),wk=parseInt($('pWk').value)||0;
+  const base=parseInt($('pBase').value);
   if(!(base>0)){toast('اكتب السعر الأساسي');return}
-  const r=await rpc('set_pricing',{p_slug:SLUG,p_pin:PIN,p_base:base,p_weekend_price:wk,p_weekend_days:WK.sort()});
+  const wp={};document.querySelectorAll('#dayPrices input').forEach(i=>{const v=parseInt(i.value);if(v>0&&v!==base)wp[i.dataset.d]=v});
+  const r=await rpc('set_week_prices',{p_slug:SLUG,p_pin:PIN,p_base:base,p_weekday_prices:wp});
   if(r.ok){toast('تم حفظ الأسعار ✓');load()}else toast('ما انحفظ')};
+$('savePhone').onclick=async()=>{
+  const r=await rpc('set_phone',{p_slug:SLUG,p_pin:PIN,p_phone:$('pPhone').value});
+  if(r.ok){toast('تم حفظ الرقم ✓');load()}else toast('الرقم غير صحيح')};
 $('addRule').onclick=async()=>{
   const st=$('rStart').value,en=$('rEnd').value,pr=parseInt($('rPrice').value),lb=$('rLabel').value.trim();
   if(!st||!en||!(pr>0)){toast('حدد الفترة والسعر');return}
